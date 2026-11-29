@@ -1,12 +1,12 @@
 {
  "_about": "Scoreboard data for pages/performance-dashboard.html. 'auto' is rewritten by the weekly HubSpot routine (Sun + Wed 6am ET); never hand-edit it, it gets overwritten. 'manual' is edited by people (or Claude on request) and the routine never touches it. The AI & Tech tab reads manual.ai; the lane lead owns those numbers. Commitments: 'commitments' = this week's 3 ({w: who, t: what, due}). Each Sunday they move to 'lastWeek' ({week, items} with done: true/false, marked at the meeting), the marked week is appended to 'commitHistory' ({week, done, total}) for the running done rate, and the new 3 go into 'commitments'. Outreach 'ramp' scales the weekly targets until the given date.",
  "auto": {
-  "asOf": "2026-11-25",
-  "generatedAt": "2026-11-25T19:40:05Z",
+  "asOf": "2026-11-29",
+  "generatedAt": "2026-11-29T18:23:59Z",
   "by": "GitHub Action (HubSpot API)",
   "week": {
-   "from": "2026-11-18",
-   "to": "2026-11-24"
+   "from": "2026-11-22",
+   "to": "2026-11-28"
   },
   "deals": [
    {
@@ -746,12 +746,7 @@
     "d": "No new deals opened this week"
    }
   },
-  "outreach": {
-   "Daunte": {
-    "v": 1,
-    "d": "Kevin Godfroy"
-   }
-  },
+  "outreach": {},
   "overdue": {
    "total": 136,
    "byOwner": [
