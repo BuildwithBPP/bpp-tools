@@ -1,5 +1,6 @@
 {
-  "webAppUrl": "",
+  "webAppUrl": "https://script.google.com/macros/s/AKfycbxpOk7Gbjcm0FL32yv5IlQwZ0poJWDLxTSmiO5Hoet7xLxyzIZoG3nQmk0VEy1dCbpx/exec",
+  "workspaceUrl": "https://script.google.com/a/macros/businessplansplus.co/s/AKfycbxpOk7Gbjcm0FL32yv5IlQwZ0poJWDLxTSmiO5Hoet7xLxyzIZoG3nQmk0VEy1dCbpx/exec",
   "requiredApprovals": 3,
   "setupGuide": "https://github.com/BuildwithBPP/bpp-tools/tree/main/apps-script/content-approvals"
 }
