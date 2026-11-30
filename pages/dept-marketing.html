@@ -21,6 +21,16 @@
   .ca-step{background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.55;}
   .ca-step b{display:block;font-family:var(--head);font-size:12.5px;color:var(--text);margin-bottom:2px;}
   .ca-step .n{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center;margin-right:6px;}
+  .ca-live{background:var(--card);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px;}
+  .ca-live[hidden]{display:none;}
+  .ca-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(135deg,var(--navy-dark),var(--navy));color:#fff;}
+  .ca-bar-title{font-family:var(--head);font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;}
+  .ca-bar-links{display:flex;gap:8px;flex-wrap:wrap;}
+  .ca-bar-links a{font-size:12px;font-weight:600;color:var(--navy-dark);background:var(--gold);border-radius:6px;padding:6px 11px;text-decoration:none;white-space:nowrap;}
+  .ca-bar-links a.ghost{background:rgba(255,255,255,.14);color:#fff;}
+  .ca-frame{display:block;width:100%;height:min(820px,82vh);min-height:560px;border:0;background:var(--bg);}
+  .ca-hint{font-size:12px;color:var(--muted);line-height:1.55;padding:10px 16px;border-top:1px solid var(--border);}
+  .ca-hint b{color:var(--text);}
 
   /* Newsletter publish log */
   .nl-meta{font-size:12px;color:var(--muted);margin:-2px 0 10px;}
@@ -54,6 +64,17 @@
 
   <div class="dept-section" id="content-approvals">
     <div class="dept-section-label">Content Approvals</div>
+    <div class="ca-live" id="ca-live" hidden>
+      <div class="ca-bar">
+        <div class="ca-bar-title">Swipe to approve content <span class="ca-badge">LIVE</span></div>
+        <div class="ca-bar-links">
+          <a id="ca-full" href="#" target="_blank" rel="noopener">Open full screen</a>
+          <a class="ghost" id="ca-switch" href="#" role="button" hidden>Switch Google login</a>
+        </div>
+      </div>
+      <iframe class="ca-frame" id="ca-frame" title="BPP Content Approvals" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="ca-hint">First time here? Click <b>Open full screen</b> once and press <b>Allow</b> so Google knows who is voting. After that you can swipe right here. If the box says "unable to open the file", click the <b>Switch</b> button up top (it flips between your @businessplansplus.co login and a Gmail login, and remembers your pick). On Safari or an iPhone, use Open full screen. Every vote lands in the Decisions tab of the BPP Content Approvals sheet.</div>
+    </div>
     <a class="ca-hero" id="ca-link" href="https://github.com/BuildwithBPP/bpp-tools/tree/main/apps-script/content-approvals" target="_blank" rel="noopener">
       <div class="ca-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 12.5l2 2 4-4.5"/></svg></div>
       <div class="ca-body">
@@ -129,11 +150,36 @@
 
   fetch('../data/content-approvals.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
     if (c.requiredApprovals) document.getElementById('ca-required').textContent = c.requiredApprovals;
-    if (c.webAppUrl && /^https:\/\/script\.google\.com\//.test(c.webAppUrl)) {
+    var ok = function (u) { return typeof u === 'string' && /^https:\/\/script\.google\.com\//.test(u); };
+    if (ok(c.webAppUrl)) {
       document.getElementById('ca-link').href = c.webAppUrl;
       var b = document.getElementById('ca-badge');
       b.textContent = 'LIVE';
       b.className = 'ca-badge';
+      var urls = { google: c.webAppUrl, workspace: ok(c.workspaceUrl) ? c.workspaceUrl : c.webAppUrl };
+      var pick = 'workspace';
+      try { pick = localStorage.getItem('caLogin') || 'workspace'; } catch (e) {}
+      if (!urls[pick]) pick = 'workspace';
+      var frame = document.getElementById('ca-frame');
+      var full = document.getElementById('ca-full');
+      var sw = document.getElementById('ca-switch');
+      var show = function () {
+        frame.src = urls[pick];
+        full.href = urls[pick];
+        sw.textContent = pick === 'workspace' ? 'Switch to Gmail login' : 'Switch to @businessplansplus.co login';
+      };
+      if (urls.workspace !== urls.google) {
+        sw.hidden = false;
+        sw.addEventListener('click', function (e) {
+          e.preventDefault();
+          pick = pick === 'workspace' ? 'google' : 'workspace';
+          try { localStorage.setItem('caLogin', pick); } catch (err) {}
+          show();
+        });
+      }
+      show();
+      document.getElementById('ca-live').hidden = false;
+      document.getElementById('ca-link').style.display = 'none';
     } else {
       document.getElementById('ca-desc').textContent = 'Final cuts from BPP Media in Google Drive, one card at a time. Swipe right to approve, left to decline and say why. Not switched on yet: the link opens the 5-minute setup guide.';
     }
