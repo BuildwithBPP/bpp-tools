@@ -1,12 +1,12 @@
 {
  "_about": "Scoreboard data for pages/performance-dashboard.html. 'auto' is rewritten by the weekly HubSpot routine (Sun + Wed 6am ET); never hand-edit it, it gets overwritten. 'manual' is edited by people (or Claude on request) and the routine never touches it. The AI & Tech tab reads manual.ai; the lane lead owns those numbers. Commitments: 'commitments' = this week's 3 ({w: who, t: what, due}). Each Sunday they move to 'lastWeek' ({week, items} with done: true/false, marked at the meeting), the marked week is appended to 'commitHistory' ({week, done, total}) for the running done rate, and the new 3 go into 'commitments'. Outreach 'ramp' scales the weekly targets until the given date.",
  "auto": {
-  "asOf": "2026-11-29",
-  "generatedAt": "2026-11-29T18:23:59Z",
+  "asOf": "2026-12-03",
+  "generatedAt": "2026-12-03T12:10:30Z",
   "by": "GitHub Action (HubSpot API)",
   "week": {
-   "from": "2026-11-22",
-   "to": "2026-11-28"
+   "from": "2026-11-26",
+   "to": "2026-12-02"
   },
   "deals": [
    {
@@ -725,6 +725,17 @@
     "lostReasonSet": true
    },
    {
+    "id": "377862250212",
+    "n": "Legacy B. Studio - Google Business Profile",
+    "o": "Eli",
+    "stage": "Proposal Sent",
+    "a": 250.0,
+    "last": "2026-12-01",
+    "nextDate": null,
+    "close": "2026-12-04",
+    "lostReasonSet": false
+   },
+   {
     "id": "346577594053",
     "n": "Emerald Facility Management",
     "o": "Josue",
@@ -742,17 +753,17 @@
     "d": "None logged in HubSpot this week"
    },
    "newDeals": {
-    "v": 0,
-    "d": "No new deals opened this week"
+    "v": 1,
+    "d": "Legacy B. Studio - Google Business Profile"
    }
   },
   "outreach": {},
   "overdue": {
-   "total": 136,
+   "total": 140,
    "byOwner": [
     [
      "Admin / auto-created",
-     35
+     36
     ],
     [
      "Rodney",
@@ -768,7 +779,7 @@
     ],
     [
      "Eli",
-     13
+     16
     ],
     [
      "Kenny",
