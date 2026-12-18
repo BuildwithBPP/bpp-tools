@@ -131,6 +131,9 @@ a{color:var(--navy)}
 
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--navy-dark);color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1}
+.who-btn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.people{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.people .btn{width:100%;min-height:52px;font-size:16px}
 .toast.err{background:var(--red)}
 </style>
 </head>
@@ -188,6 +191,14 @@ a{color:var(--navy)}
   </div>
 </div>
 
+<div class="scrim" id="who-scrim" role="dialog" aria-modal="true" aria-labelledby="who-title">
+  <div class="sheet">
+    <h3 id="who-title">Who's swiping?</h3>
+    <p>This Google login is shared, so pick your name. Your votes count as yours. This device remembers it.</p>
+    <div class="people" id="who-list"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -199,12 +210,19 @@ a{color:var(--navy)}
   var thumbs = {};           // id -> Promise<dataUri>
   var captions = {};         // id -> Promise<text>
   var THRESHOLD = 110;
+  var person = '';           // who is swiping on a shared Google login
+  try { person = localStorage.getItem('bppPerson') || ''; } catch (e) {}
+  var WITH_PERSON = { getState: 1, refreshState: 1, decide: 1 };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function call(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
+    if (WITH_PERSON[fn]) {
+      if (fn === 'decide') while (args.length < 3) args.push('');
+      args.push(person);
+    }
     return new Promise(function (resolve, reject) {
       var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e && e.message ? e : new Error(String(e))); });
       r[fn].apply(r, args);
@@ -286,7 +304,17 @@ a{color:var(--navy)}
     return call(force ? 'refreshState' : 'getState').then(function (s) {
       state = s;
       queue = s.queue.slice();
-      $('who').textContent = 'Signed in as ' + s.me + ' · ' + s.required + ' approvals to publish';
+      if (s.shared && !s.person) {
+        $('who').textContent = 'Shared login · pick your name';
+        askWho(s.people);
+        return;
+      }
+      if (s.shared) {
+        $('who').innerHTML = 'Swiping as <button class="who-btn" type="button" id="who-switch">' + esc(s.person) + '</button> · ' + s.required + ' approvals to publish';
+        $('who-switch').onclick = function () { askWho(s.people); };
+      } else {
+        $('who').textContent = 'Signed in as ' + s.me + ' · ' + s.required + ' approvals to publish';
+      }
       renderAll();
       if (force) toast('Up to date with Drive');
     }).catch(function (e) {
@@ -294,6 +322,23 @@ a{color:var(--navy)}
         '<button class="btn primary" type="button" onclick="location.reload()">Try again</button></div>';
       $('who').textContent = 'Not connected';
     }).then(function () { btn.disabled = false; });
+  }
+
+  function askWho(people) {
+    $('who-list').innerHTML = (people || []).map(function (n) {
+      return '<button class="btn primary" type="button" data-person="' + esc(n) + '">' + esc(n) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#who-list button'), function (b) {
+      b.onclick = function () {
+        person = b.getAttribute('data-person');
+        try { localStorage.setItem('bppPerson', person); } catch (e) {}
+        $('who-scrim').classList.remove('on');
+        thumbs = {}; lastAction = null;
+        $('v-review').innerHTML = '<div class="empty"><div class="spinner"></div><div>Loading ' + esc(person) + '\'s queue</div></div>';
+        load(false);
+      };
+    });
+    $('who-scrim').classList.add('on');
   }
 
   function renderAll() {

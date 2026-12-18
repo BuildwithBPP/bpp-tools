@@ -31,6 +31,10 @@
  *   EXCLUDE_FOLDER_PATTERN  Scan only: folders skipped entirely. Default raw footage, inbox, archive and trending-audio copies.
  *   REVIEWERS               Optional comma list of emails allowed to vote. Blank = anyone who can edit the sheet.
  *   REVIEWER_NAMES          Optional "email=Name" pairs, comma separated, for display.
+ *   SHARED_ACCOUNTS         Optional comma list of Google accounts that more than one person signs in with
+ *                           (for example the company admin account). On these, the page asks "Who's swiping?"
+ *                           and each person's votes count separately (stored as account#name).
+ *   PEOPLE                  Names offered on a shared account. Default "Kenny,Eli,Daunte".
  */
 
 var DEFAULTS = {
@@ -42,7 +46,9 @@ var DEFAULTS = {
   INCLUDE_FOLDER_PATTERN: 'final|media assets',
   EXCLUDE_FOLDER_PATTERN: '(^|[^a-z])raw([^a-z]|$)|inbox|archive|trending-audio',
   REVIEWERS: '',
-  REVIEWER_NAMES: ''
+  REVIEWER_NAMES: '',
+  SHARED_ACCOUNTS: '',
+  PEOPLE: 'Kenny,Eli,Daunte'
 };
 
 var HEADERS = ['Timestamp', 'Reviewer', 'File ID', 'File name', 'Decision', 'Feedback', 'Folder', 'Drive link'];
@@ -77,15 +83,15 @@ function doGet() {
 /* ---------- functions the page calls (google.script.run) ---------- */
 
 /** Everything the page needs: who you are, your review queue, and the two status boards. */
-function getState() {
-  var me = authorize_();
-  return buildState_(me, cfg_(), items_(false));
+function getState(as) {
+  var a = actor_(authorize_(), as);
+  return withActor_(buildState_(a.id, cfg_(), items_(false)), a);
 }
 
 /** Same as getState, but reloads Drive and the Queue tab instead of using the 10-minute cache. */
-function refreshState() {
-  var me = authorize_();
-  return buildState_(me, cfg_(), items_(true));
+function refreshState(as) {
+  var a = actor_(authorize_(), as);
+  return withActor_(buildState_(a.id, cfg_(), items_(true)), a);
 }
 
 /**
@@ -93,8 +99,10 @@ function refreshState() {
  *   approve | decline (feedback required) | undo (removes your last vote on this file)
  *   scheduled (it is queued to post) | reset (clears every vote so the file is reviewed again)
  */
-function decide(fileId, decision, feedback) {
-  var me = authorize_();
+function decide(fileId, decision, feedback, as) {
+  var a = actor_(authorize_(), as);
+  if (a.shared && !a.person) throw new Error('Pick who is swiping first (tap the name at the top).');
+  var me = a.id;
   if (DECISIONS.indexOf(decision) < 0) throw new Error('Unknown decision.');
   if (!isId_(fileId)) throw new Error('Bad file id.');
   feedback = String(feedback || '').replace(/\s+$/, '').slice(0, 2000);
@@ -615,6 +623,30 @@ function decisionsSheet_() {
   return sh;
 }
 
+/**
+ * Who is voting. On a shared account (SHARED_ACCOUNTS) the page says which person is swiping,
+ * and the vote is stored as account#name so each person counts once.
+ */
+function actor_(email, as) {
+  var c = cfg_();
+  var shared = String(c.SHARED_ACCOUNTS || '').toLowerCase().split(/[\s,;]+/).filter(String);
+  if (shared.indexOf(email) < 0) return { id: email, shared: false, person: '', people: [] };
+  var people = String(c.PEOPLE || '').split(',').map(function (n) { return n.trim(); }).filter(String);
+  var want = String(as || '').trim().toLowerCase();
+  var person = '';
+  people.forEach(function (n) { if (n.toLowerCase() === want) person = n; });
+  return { id: person ? email + '#' + person.toLowerCase() : email, shared: true, person: person, people: people };
+}
+
+function withActor_(state, a) {
+  state.shared = a.shared;
+  state.person = a.person;
+  state.people = a.people;
+  state.account = a.id.split('#')[0];
+  if (a.person) state.meName = a.person;
+  return state;
+}
+
 function reviewerNames_(c) {
   var map = {};
   String(c.REVIEWER_NAMES || '').split(',').forEach(function (pair) {
@@ -626,6 +658,11 @@ function reviewerNames_(c) {
 
 function nameFor_(email, names) {
   if (names[email]) return names[email];
+  var hash = email.indexOf('#');
+  if (hash >= 0) {
+    var who = email.slice(hash + 1);
+    return who.charAt(0).toUpperCase() + who.slice(1);
+  }
   var local = email.split('@')[0].replace(/[._-]+/g, ' ').trim();
   return local.charAt(0).toUpperCase() + local.slice(1);
 }
