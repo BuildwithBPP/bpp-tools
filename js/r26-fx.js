@@ -43,6 +43,15 @@
  * same page land below the nav.
  * Calm pages (1.9.7, 2026-10-22): any element with data-r26-calm turns off the
  *   decorative motion layer for that page; used by the home v2 redesign.
+ * Nav restructure (1.9.14, Eli 2026-12-19): the top bar is Packages ▾ · Blog ·
+ *   About · Referral Program ($250+ pill) · Resources ▾. Packages ▾ holds
+ *   pricing and every service (the old Services ▾ menu); Resources ▾ holds
+ *   Case Studies, Free Tools, Free Guides & Templates and the AI Operator
+ *   Pack, and no longer carries the referral item (it is top-level now).
+ *   Phone menu: a parent's first sub-link that points where the parent
+ *   points replaces the generic "All ..." row (no duplicate), and the
+ *   referral link keeps its gold $250+ pill. '/services' stays in NAV_SUB so
+ *   a page still on the old markup keeps a working Services menu.
  * Referral reward (1.9.13, Eli 2026-11-21): the dropdown item now reads
  *   "Refer an owner, get $250 or more" (site referral reward raised to $250).
  * Referral first (1.9.12, Eli 2026-10-25): the Resources dropdown opens with
@@ -165,6 +174,9 @@
     '.r26x-dd-panel li.r26x-dd-hl{margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid rgba(255,255,255,.16)}',
     '.r26x-dd-panel li.r26x-dd-hl a{color:#F1BE5C}',
     '.r26x-menu a.r26x-menu-sub.r26x-menu-hl{color:#F1BE5C}',
+    /* 1.9.14: referral link in the phone menu: gold, with its $250+ pill */
+    '.r26x-menu a.r26x-menu-ref{color:#F1BE5C;display:inline-flex;flex-wrap:wrap;align-items:center;column-gap:.6rem;row-gap:.2rem;align-self:flex-start}',
+    '.r26x-menu .r26x-mpill{background:#F1BE5C;color:#033359;font-family:Montserrat,sans-serif;font-size:.8rem;font-weight:800;line-height:1;padding:.34rem .58rem;border-radius:999px;letter-spacing:.02em}',
     /* 1.9.6: group label inside a dropdown ("Starting out") */
     '.r26x-dd-panel .r26x-dd-grp{margin:6px 6px 0;padding:10px 8px 4px;border-top:1px solid rgba(255,255,255,.16);font-family:Poppins,sans-serif;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62);list-style:none}',
     /* 1.9.6: the nav bar stays above the open phone menu, so the close X and wordmark show */
@@ -542,7 +554,27 @@
     { t: 'LLC Formation & EIN', h: '/llc-formation-ein' },
     { t: 'Business Plan Writing', h: '/business-plan-writer-tampa' }
   ];
-  var NAV_SUB = {
+  /* 1.9.14: Packages ▾ = pricing + every service (the old Services menu). */
+  var PKG_SUB = [
+    { t: 'Packages & pricing', h: '/packages' },
+    { t: 'All services', h: '/services' },
+    { g: 'Services' }
+  ].concat(SVC_SUB);
+  /* 1.9.14: the new top bar is marked by a top-level referral link. Pages
+     still on the old markup (Services / Pricing / Case Studies) keep the
+     1.9.13 menus exactly, so pages can move over one at a time. */
+  var NAV2 = !!d.querySelector('.r26-nav-links a.r26-nav-link[href*="/referral"]');
+  var NAV_SUB = NAV2 ? {
+    '/packages': PKG_SUB,
+    '/services': SVC_SUB,
+    '/#services': SVC_SUB,
+    '/resources': [
+      { t: 'Case Studies', h: '/case-studies' },
+      { t: 'Free Tools', h: '/resources#tools' },
+      { t: 'Free Guides & Templates', h: '/resources#guides' },
+      { t: 'AI Operator Pack (coming soon)', h: '/resources#premium' }
+    ]
+  } : {
     '/services': SVC_SUB,
     '/#services': SVC_SUB,
     '/resources': [
@@ -643,12 +675,25 @@
     menu.setAttribute('aria-label', 'Mobile');
     var links = d.querySelectorAll('.r26-nav-links a.r26-nav-link'), k = 0;
     links.forEach(function (a, n) {
-      var label = (a.textContent || '').trim();
+      /* 1.9.14: a nav pill (.r26-nav-ref-pill, the referral "$250+") is kept
+         as its own badge, not run into the label text. */
+      var pill = a.querySelector('.r26-nav-ref-pill');
+      var lc = a.cloneNode(true);
+      var lp = lc.querySelector('.r26-nav-ref-pill');
+      if (lp) lp.parentNode.removeChild(lp);
+      var label = (lc.textContent || '').trim();
       var items = subItems(a);
       if (!items.length) {
         var c = d.createElement('a');
         c.href = a.getAttribute('href');
         c.textContent = label;
+        if (pill) {
+          c.className = 'r26x-menu-ref';
+          var mp = d.createElement('span');
+          mp.className = 'r26x-mpill';
+          mp.textContent = (pill.textContent || '').trim();
+          c.appendChild(mp);
+        }
         c.style.transitionDelay = (0.05 + k++ * 0.06) + 's';
         menu.appendChild(c);
         return;
@@ -671,6 +716,12 @@
       var all = d.createElement('a');
       all.href = a.getAttribute('href');
       all.textContent = 'All ' + label.toLowerCase();
+      /* 1.9.14: if the first sub-link already goes where the parent goes
+         ("Packages & pricing" -> /packages), it takes the "All ..." row's
+         place instead of repeating it. */
+      var first = items[0];
+      var same = first && !first.g && first.h && new URL(first.h, location.href).href === new URL(all.href, location.href).href;
+      if (same) { all.textContent = first.t; items = items.slice(1); }
       all.className = 'r26x-menu-sub';
       subs.appendChild(all);
       items.forEach(function (it) {
