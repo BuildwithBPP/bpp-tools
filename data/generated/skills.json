@@ -136,7 +136,7 @@
     {
       "id": "bpp-monday-save-decisions",
       "title": "Bpp Monday Save Decisions",
-      "description": "Merges decisions captured in the Monday CEO meeting into monday-decisions.json so next week's brief surfaces them under \"Prior week's decisions \u2014 status check.\" Triggered when the user clicks \"Save Decisions\" on ops.html and pastes the JSON",
+      "description": "Records approved decisions in the private BPP workspace and links verified Monday follow-up.",
       "classification": "bpp-built",
       "source": "SKILL.md metadata",
       "availability": "available"

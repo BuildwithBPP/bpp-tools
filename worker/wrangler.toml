@@ -2,8 +2,7 @@ name = "bpp-recap-worker"
 main = "src/index.js"
 compatibility_date = "2026-05-10"
 
-# Save-only Worker. Email send happens from Claude Code via ms365 MCP
-# (matches personal morning-brief pattern). Keep this file boring.
+# Meeting decisions and recaps are handled in the private BPP workspace.
 
 [vars]
 ALLOWED_ORIGIN = "https://buildwithbpp.github.io"
@@ -12,3 +11,4 @@ GITHUB_REPO = "BuildwithBPP/bpp-tools"
 # Secrets (set via `wrangler secret put` — DO NOT commit values):
 #   GITHUB_TOKEN    - fine-grained PAT with Contents: read+write on bpp-tools
 #   SHARED_SECRET   - bearer token the browser sends; rotate quarterly
+TRACKER_WRITE_ENABLED = "false"
