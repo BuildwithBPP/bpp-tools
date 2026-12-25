@@ -92,6 +92,8 @@ def main():
 
     # -- 3. Schema
     d = json.load(open(BRIEF))
+    if "prior_decisions" in d:
+        fail.append("Publish prior decisions only through the private BPP workflow")
     lanes = d.get("lanes") or []
     if not lanes:
         fail.append("no lanes[] - the brief predates the executive format")
